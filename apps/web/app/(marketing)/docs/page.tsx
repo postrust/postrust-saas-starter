@@ -35,49 +35,132 @@ export default function DocsPage() {
         <section className="container mx-auto px-4 py-24 max-w-4xl">
           <h1 className="text-4xl font-bold tracking-tight mb-8">Documentation</h1>
 
-          <div className="prose prose-neutral dark:prose-invert max-w-none">
-            <h2>Getting Started</h2>
-            <p>
-              Welcome to SaaS Starter! This guide will help you get up and running quickly.
-            </p>
+          <div className="grid gap-6 md:grid-cols-2 mb-12">
+            <a
+              href="https://github.com/your-repo/postrust-saas-starter/blob/main/docs/SETUP.md"
+              className="block p-6 border rounded-lg hover:border-primary transition-colors"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <h3 className="font-semibold mb-2">Setup Guide</h3>
+              <p className="text-sm text-muted-foreground">
+                Get started with local development. Install dependencies, configure
+                environment variables, and run the app.
+              </p>
+            </a>
 
-            <h3>Quick Start</h3>
+            <a
+              href="https://github.com/your-repo/postrust-saas-starter/blob/main/docs/AUTHENTICATION.md"
+              className="block p-6 border rounded-lg hover:border-primary transition-colors"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <h3 className="font-semibold mb-2">Authentication</h3>
+              <p className="text-sm text-muted-foreground">
+                Configure NextAuth.js with email/password, GitHub, and Google OAuth
+                providers.
+              </p>
+            </a>
+
+            <a
+              href="https://github.com/your-repo/postrust-saas-starter/blob/main/docs/DATABASE.md"
+              className="block p-6 border rounded-lg hover:border-primary transition-colors"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <h3 className="font-semibold mb-2">Database</h3>
+              <p className="text-sm text-muted-foreground">
+                PostgreSQL schema, migrations, Row Level Security policies, and
+                PostgREST configuration.
+              </p>
+            </a>
+
+            <a
+              href="https://github.com/your-repo/postrust-saas-starter/blob/main/docs/BILLING.md"
+              className="block p-6 border rounded-lg hover:border-primary transition-colors"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <h3 className="font-semibold mb-2">Billing</h3>
+              <p className="text-sm text-muted-foreground">
+                Stripe integration, webhooks, subscriptions, and metered billing
+                setup.
+              </p>
+            </a>
+
+            <a
+              href="https://github.com/your-repo/postrust-saas-starter/blob/main/docs/API.md"
+              className="block p-6 border rounded-lg hover:border-primary transition-colors"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <h3 className="font-semibold mb-2">API Reference</h3>
+              <p className="text-sm text-muted-foreground">
+                Type-safe API client for teams, members, projects, API keys, and
+                billing operations.
+              </p>
+            </a>
+
+            <a
+              href="https://github.com/your-repo/postrust-saas-starter"
+              className="block p-6 border rounded-lg hover:border-primary transition-colors"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <h3 className="font-semibold mb-2">GitHub Repository</h3>
+              <p className="text-sm text-muted-foreground">
+                View the source code, report issues, and contribute to the project.
+              </p>
+            </a>
+          </div>
+
+          <div className="prose prose-neutral dark:prose-invert max-w-none">
+            <h2>Quick Start</h2>
             <ol>
-              <li>Create an account or sign in</li>
-              <li>Create your first team</li>
-              <li>Invite team members</li>
-              <li>Start collaborating on projects</li>
+              <li>Create an account or sign in with demo credentials</li>
+              <li>Create your first team from the dashboard</li>
+              <li>Invite team members via email</li>
+              <li>Start creating projects and generating API keys</li>
             </ol>
+
+            <h2>Demo Account</h2>
+            <p>
+              Try the app with our demo credentials:
+            </p>
+            <ul>
+              <li><strong>Email:</strong> demo@example.com</li>
+              <li><strong>Password:</strong> demo123456</li>
+            </ul>
 
             <h2>Features</h2>
 
-            <h3>Authentication</h3>
+            <h3>Multi-tenant Teams</h3>
             <p>
-              SaaS Starter supports multiple authentication methods including email/password,
-              magic links, and OAuth with Google and GitHub.
+              Users can create and belong to multiple teams. Each team has its own
+              projects, API keys, and billing subscription.
             </p>
 
-            <h3>Team Management</h3>
+            <h3>Role-based Access</h3>
             <p>
-              Create teams, invite members, and manage roles. Each team can have owners,
-              admins, and members with different permission levels.
+              Three permission levels: Owner (full control), Admin (manage members
+              and settings), and Member (view and edit projects).
             </p>
 
-            <h3>Billing</h3>
+            <h3>Stripe Billing</h3>
             <p>
-              Integrated billing with Stripe for subscription management. Supports
-              multiple pricing tiers and usage-based billing.
+              Subscription management with Stripe. Supports monthly/yearly pricing,
+              plan upgrades/downgrades, and metered usage billing.
             </p>
 
-            <h3>API Access</h3>
+            <h3>API Keys</h3>
             <p>
-              Generate API keys for programmatic access to your data. Full REST API
-              with comprehensive documentation.
+              Generate team-scoped API keys with configurable scopes. Track usage
+              and set expiration dates.
             </p>
 
             <h2>Support</h2>
             <p>
-              Need help? Contact our support team or check out our community forums.
+              Need help? Check the documentation links above or open an issue on GitHub.
             </p>
           </div>
         </section>
