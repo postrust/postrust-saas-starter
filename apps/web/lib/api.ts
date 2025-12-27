@@ -215,6 +215,49 @@ export interface TeamUsage {
   plan: { id: string; name: string; is_free: boolean };
 }
 
+export interface BillingInfo {
+  team_id: string;
+  team_name: string;
+  billing_customer_id: string | null;
+  plan_id: string;
+  plan_name: string;
+  plan_is_free: boolean;
+  plan_features: string[];
+  plan_limits: Record<string, number>;
+  plan_price_monthly: number | null;
+  plan_price_yearly: number | null;
+  subscription_id: string | null;
+  subscription_status: string | null;
+  subscription_price_id: string | null;
+  current_period_start: string | null;
+  current_period_end: string | null;
+  cancel_at: string | null;
+  member_count: number;
+  project_count: number;
+  api_key_count: number;
+}
+
+export interface DashboardStats {
+  total_teams: number;
+  total_projects: number;
+  total_api_keys: number;
+  teams: {
+    id: string;
+    name: string;
+    slug: string;
+    role: string;
+    project_count: number;
+    member_count: number;
+    plan_name: string;
+  }[];
+}
+
+export interface TeamByCustomer {
+  team_id: string;
+  team_name: string;
+  team_slug: string;
+}
+
 // =============================================================================
 // API Functions
 // =============================================================================
@@ -230,6 +273,13 @@ export const users = {
       body: JSON.stringify(data),
       token,
       headers: { Prefer: 'return=representation' },
+    }),
+
+  deleteAccount: (token: string) =>
+    postrust<{ success: boolean; deleted_teams: number; deleted_memberships: number }>('/rpc/delete_account', {
+      method: 'POST',
+      body: JSON.stringify({}),
+      token,
     }),
 };
 
@@ -543,6 +593,189 @@ export const data = {
     postrust<Invitation>('/rpc/create_invitation', {
       method: 'POST',
       body: JSON.stringify({ p_team_id: teamId, p_email: email, p_role: role }),
+      token,
+    }),
+};
+
+// =============================================================================
+// Billing Functions
+// =============================================================================
+
+export const billing = {
+  // Get billing info for a team (user must be a member)
+  getTeamBillingInfo: (token: string, teamId: string) =>
+    postrust<BillingInfo[]>('/rpc/get_team_billing_info', {
+      method: 'POST',
+      body: JSON.stringify({ p_team_id: teamId }),
+      token,
+    }),
+
+  // Get dashboard stats for current user
+  getDashboardStats: (token: string) =>
+    postrust<DashboardStats[]>('/rpc/get_user_dashboard_stats', {
+      method: 'POST',
+      body: JSON.stringify({}),
+      token,
+    }),
+
+  // Upsert Stripe customer ID (service role - for checkout)
+  upsertStripeCustomer: (teamId: string, customerId: string) =>
+    postrust<{ success: boolean }>('/rpc/upsert_stripe_customer', {
+      method: 'POST',
+      body: JSON.stringify({ p_team_id: teamId, p_customer_id: customerId }),
+      serviceRole: true,
+    }),
+
+  // Upsert subscription (service role - for webhooks)
+  upsertSubscription: (data: {
+    teamId: string;
+    subscriptionId: string;
+    status: string;
+    priceId: string;
+    currentPeriodStart: string;
+    currentPeriodEnd: string;
+    cancelAt?: string | null;
+  }) =>
+    postrust<{ success: boolean }>('/rpc/upsert_subscription', {
+      method: 'POST',
+      body: JSON.stringify({
+        p_team_id: data.teamId,
+        p_subscription_id: data.subscriptionId,
+        p_status: data.status,
+        p_price_id: data.priceId,
+        p_current_period_start: data.currentPeriodStart,
+        p_current_period_end: data.currentPeriodEnd,
+        p_cancel_at: data.cancelAt,
+      }),
+      serviceRole: true,
+    }),
+
+  // Delete/cancel subscription (service role - for webhooks)
+  deleteSubscription: (subscriptionId: string) =>
+    postrust<{ success: boolean }>('/rpc/delete_subscription', {
+      method: 'POST',
+      body: JSON.stringify({ p_subscription_id: subscriptionId }),
+      serviceRole: true,
+    }),
+
+  // Get team by Stripe customer ID (service role - for webhooks)
+  getTeamByCustomerId: (customerId: string) =>
+    postrust<TeamByCustomer[]>('/rpc/get_team_by_customer_id', {
+      method: 'POST',
+      body: JSON.stringify({ p_customer_id: customerId }),
+      serviceRole: true,
+    }),
+
+  // Get available plans
+  getPlans: () =>
+    postrust<Plan[]>('/plans?order=sort_order', {}),
+
+  // =============================================================================
+  // Plan Sync Functions (service role - for webhooks)
+  // =============================================================================
+
+  // Sync a plan from Stripe
+  syncPlan: (data: {
+    id: string;
+    stripeProductId: string;
+    name: string;
+    description: string | null;
+    features: string[];
+    limits: Record<string, unknown>;
+    priceMonthly: number | null;
+    priceYearly: number | null;
+    isMetered?: boolean;
+    meterName?: string | null;
+    meterUnit?: string | null;
+    isFree?: boolean;
+    sortOrder?: number;
+  }) =>
+    postrust<{ success: boolean }>('/rpc/sync_plan', {
+      method: 'POST',
+      body: JSON.stringify({
+        p_id: data.id,
+        p_stripe_product_id: data.stripeProductId,
+        p_name: data.name,
+        p_description: data.description,
+        p_features: data.features,
+        p_limits: data.limits,
+        p_price_monthly: data.priceMonthly,
+        p_price_yearly: data.priceYearly,
+        p_is_metered: data.isMetered ?? false,
+        p_meter_name: data.meterName ?? null,
+        p_meter_unit: data.meterUnit ?? null,
+        p_is_free: data.isFree ?? false,
+        p_sort_order: data.sortOrder ?? 0,
+      }),
+      serviceRole: true,
+    }),
+
+  // =============================================================================
+  // Metered Billing Functions (service role)
+  // =============================================================================
+
+  // Record usage for metered billing
+  recordUsage: (data: {
+    teamId: string;
+    subscriptionId: string;
+    subscriptionItemId: string;
+    meterName: string;
+    quantity: number;
+    recordedAt?: string;
+  }) =>
+    postrust<{ usage_record_id: string }[]>('/rpc/record_usage', {
+      method: 'POST',
+      body: JSON.stringify({
+        p_team_id: data.teamId,
+        p_subscription_id: data.subscriptionId,
+        p_subscription_item_id: data.subscriptionItemId,
+        p_meter_name: data.meterName,
+        p_quantity: data.quantity,
+        p_recorded_at: data.recordedAt ?? new Date().toISOString(),
+      }),
+      serviceRole: true,
+    }),
+
+  // Mark usage record as synced to Stripe
+  markUsageSynced: (usageRecordId: string, stripeUsageRecordId: string) =>
+    postrust<{ success: boolean }>('/rpc/mark_usage_synced', {
+      method: 'POST',
+      body: JSON.stringify({
+        p_usage_record_id: usageRecordId,
+        p_stripe_usage_record_id: stripeUsageRecordId,
+      }),
+      serviceRole: true,
+    }),
+
+  // Get unsynced usage records (for batch sync to Stripe)
+  getUnsyncedUsageRecords: (limit = 100) =>
+    postrust<{
+      id: string;
+      team_id: string;
+      subscription_id: string;
+      subscription_item_id: string;
+      meter_name: string;
+      quantity: number;
+      recorded_at: string;
+    }[]>('/rpc/get_unsynced_usage_records', {
+      method: 'POST',
+      body: JSON.stringify({ p_limit: limit }),
+      serviceRole: true,
+    }),
+
+  // Get usage summary for a team (authenticated)
+  getTeamUsageSummary: (token: string, teamId: string, startDate?: string, endDate?: string) =>
+    postrust<{
+      meter_name: string;
+      total_quantity: number;
+      record_count: number;
+    }[]>('/rpc/get_team_usage_summary', {
+      method: 'POST',
+      body: JSON.stringify({
+        p_team_id: teamId,
+        p_start_date: startDate,
+        p_end_date: endDate,
+      }),
       token,
     }),
 };

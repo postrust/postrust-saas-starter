@@ -1,5 +1,5 @@
--- PostREST SaaS Starter Kit - Dummy Seed Data
--- Run order: 006
+-- PostREST SaaS Starter Kit - Seed Data
+-- Run order: 004
 --
 -- Demo Accounts:
 --   Email: demo@example.com | Password: demo123
@@ -7,7 +7,73 @@
 --   Email: user@example.com | Password: user123
 
 -- =============================================================================
--- Seed Dummy Users
+-- Default Plans
+-- =============================================================================
+
+INSERT INTO plans (id, name, description, billing_provider, features, limits, price_monthly, price_yearly, is_free, sort_order)
+VALUES
+    -- Free Plan
+    (
+        'free',
+        'Free',
+        'Perfect for getting started',
+        'stripe',
+        '["Up to 3 team members", "3 projects", "Basic support", "Community access"]'::jsonb,
+        '{"team_members": 3, "projects": 3, "api_keys": 1}'::jsonb,
+        0,
+        0,
+        true,
+        0
+    ),
+    -- Pro Plan (Stripe)
+    (
+        'price_pro_monthly',
+        'Pro',
+        'For growing teams',
+        'stripe',
+        '["Up to 10 team members", "Unlimited projects", "Priority support", "API access", "Audit logs", "Custom webhooks"]'::jsonb,
+        '{"team_members": 10, "projects": -1, "api_keys": 10}'::jsonb,
+        2900,  -- $29/month
+        29000, -- $290/year (2 months free)
+        false,
+        1
+    ),
+    -- Enterprise Plan (Stripe)
+    (
+        'price_enterprise_monthly',
+        'Enterprise',
+        'For large organizations',
+        'stripe',
+        '["Unlimited team members", "Unlimited projects", "24/7 support", "API access", "Audit logs", "Custom webhooks", "SSO/SAML", "Dedicated account manager", "SLA guarantee"]'::jsonb,
+        '{"team_members": -1, "projects": -1, "api_keys": -1}'::jsonb,
+        9900,  -- $99/month
+        99000, -- $990/year (2 months free)
+        false,
+        2
+    ),
+    -- Pro Plan (LemonSqueezy)
+    (
+        'ls_pro_monthly',
+        'Pro',
+        'For growing teams',
+        'lemonsqueezy',
+        '["Up to 10 team members", "Unlimited projects", "Priority support", "API access", "Audit logs", "Custom webhooks"]'::jsonb,
+        '{"team_members": 10, "projects": -1, "api_keys": 10}'::jsonb,
+        2900,
+        29000,
+        false,
+        1
+    )
+ON CONFLICT (id) DO UPDATE SET
+    name = EXCLUDED.name,
+    description = EXCLUDED.description,
+    features = EXCLUDED.features,
+    limits = EXCLUDED.limits,
+    price_monthly = EXCLUDED.price_monthly,
+    price_yearly = EXCLUDED.price_yearly;
+
+-- =============================================================================
+-- Seed Demo Users
 -- =============================================================================
 
 INSERT INTO users (id, email, name, password_hash, email_verified, created_at)
@@ -42,7 +108,7 @@ ON CONFLICT (email) DO UPDATE SET
     email_verified = EXCLUDED.email_verified;
 
 -- =============================================================================
--- Seed Dummy Teams
+-- Seed Demo Teams
 -- =============================================================================
 
 INSERT INTO teams (id, name, slug, created_at)
@@ -86,7 +152,7 @@ ON CONFLICT (team_id, user_id) DO UPDATE SET
     role = EXCLUDED.role;
 
 -- =============================================================================
--- Seed Dummy Projects
+-- Seed Demo Projects
 -- =============================================================================
 
 INSERT INTO projects (id, team_id, name, description, status, created_by)

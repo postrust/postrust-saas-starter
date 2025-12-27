@@ -375,6 +375,81 @@ END;
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER;
 
 -- =============================================================================
+-- Account Management Functions
+-- =============================================================================
+
+-- Delete user account and all associated data
+-- This is a destructive operation that:
+-- 1. Removes user from all teams they are a member of
+-- 2. For teams where user is the only owner, deletes the team and all its data
+-- 3. Deletes the user account
+CREATE OR REPLACE FUNCTION delete_account()
+RETURNS jsonb AS $$
+DECLARE
+    v_user_id UUID := auth.uid();
+    v_owned_teams UUID[];
+    v_team_id UUID;
+    v_deleted_teams INT := 0;
+    v_deleted_memberships INT := 0;
+BEGIN
+    IF v_user_id IS NULL THEN
+        RAISE EXCEPTION 'Not authenticated';
+    END IF;
+
+    -- Find teams where user is the sole owner
+    SELECT ARRAY_AGG(team_id) INTO v_owned_teams
+    FROM (
+        SELECT tm.team_id
+        FROM team_members tm
+        WHERE tm.user_id = v_user_id AND tm.role = 'owner'
+        AND NOT EXISTS (
+            SELECT 1 FROM team_members tm2
+            WHERE tm2.team_id = tm.team_id
+            AND tm2.user_id != v_user_id
+            AND tm2.role = 'owner'
+        )
+    ) AS sole_owned_teams;
+
+    -- Delete teams where user is sole owner (cascade will handle related data)
+    IF v_owned_teams IS NOT NULL THEN
+        FOREACH v_team_id IN ARRAY v_owned_teams LOOP
+            -- Delete subscriptions
+            DELETE FROM subscriptions WHERE team_id = v_team_id;
+            -- Delete API keys
+            DELETE FROM api_keys WHERE team_id = v_team_id;
+            -- Delete projects
+            DELETE FROM projects WHERE team_id = v_team_id;
+            -- Delete invitations
+            DELETE FROM invitations WHERE team_id = v_team_id;
+            -- Delete audit logs
+            DELETE FROM audit_logs WHERE team_id = v_team_id;
+            -- Delete team members
+            DELETE FROM team_members WHERE team_id = v_team_id;
+            -- Delete team
+            DELETE FROM teams WHERE id = v_team_id;
+            v_deleted_teams := v_deleted_teams + 1;
+        END LOOP;
+    END IF;
+
+    -- Remove user from remaining teams
+    DELETE FROM team_members WHERE user_id = v_user_id;
+    GET DIAGNOSTICS v_deleted_memberships = ROW_COUNT;
+
+    -- Delete user's audit logs (where they performed actions on other teams)
+    DELETE FROM audit_logs WHERE user_id = v_user_id;
+
+    -- Delete the user account
+    DELETE FROM users WHERE id = v_user_id;
+
+    RETURN jsonb_build_object(
+        'success', true,
+        'deleted_teams', v_deleted_teams,
+        'deleted_memberships', v_deleted_memberships
+    );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- =============================================================================
 -- Grant execute permissions on functions
 -- =============================================================================
 
@@ -391,3 +466,4 @@ GRANT EXECUTE ON FUNCTION get_team_overview(TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION create_invitation(UUID, TEXT, user_role) TO authenticated;
 GRANT EXECUTE ON FUNCTION get_team_members(UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION get_team_invitations(UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION delete_account() TO authenticated;
