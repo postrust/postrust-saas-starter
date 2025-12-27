@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { formatDate } from '@/lib/utils';
+import { DeleteAccountButton } from './delete-account-button';
 
 export default async function AccountPage() {
   const session = await auth();
@@ -81,7 +81,7 @@ export default async function AccountPage() {
                 Permanently delete your account and all associated data
               </p>
             </div>
-            <Button variant="destructive">Delete account</Button>
+            <DeleteAccountButton />
           </div>
         </CardContent>
       </Card>

@@ -24,7 +24,7 @@ export default async function DashboardLayout({
         </div>
         <nav className="p-4 space-y-2">
           <Link
-            href="/"
+            href="/dashboard"
             className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent"
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
