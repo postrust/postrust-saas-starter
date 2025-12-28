@@ -76,7 +76,9 @@ export async function postrust<T>(
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${POSTRUST_URL}${path}`, {
+  // Postrust uses /api prefix for all REST endpoints
+  const apiPath = path.startsWith('/api') ? path : `/api${path}`;
+  const res = await fetch(`${POSTRUST_URL}${apiPath}`, {
     ...fetchOptions,
     headers,
   });
