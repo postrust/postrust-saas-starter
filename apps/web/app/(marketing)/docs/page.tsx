@@ -94,10 +94,23 @@ export default function DocsPage() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <h3 className="font-semibold mb-2">API Reference</h3>
+              <h3 className="font-semibold mb-2">REST API Reference</h3>
               <p className="text-sm text-muted-foreground">
-                Type-safe API client for teams, members, projects, API keys, and
+                Type-safe REST API client for teams, members, projects, API keys, and
                 billing operations.
+              </p>
+            </a>
+
+            <a
+              href="https://github.com/your-repo/postrust-saas-starter/blob/main/docs/GRAPHQL.md"
+              className="block p-6 border rounded-lg hover:border-primary transition-colors"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <h3 className="font-semibold mb-2">GraphQL API</h3>
+              <p className="text-sm text-muted-foreground">
+                Full GraphQL support with queries, mutations, and real-time
+                WebSocket subscriptions.
               </p>
             </a>
 
@@ -156,6 +169,12 @@ export default function DocsPage() {
             <p>
               Generate team-scoped API keys with configurable scopes. Track usage
               and set expiration dates.
+            </p>
+
+            <h3>REST & GraphQL APIs</h3>
+            <p>
+              Choose between REST or GraphQL based on your needs. GraphQL provides
+              queries, mutations, and real-time subscriptions via WebSocket.
             </p>
 
             <h2>Support</h2>

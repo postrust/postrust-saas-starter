@@ -1,6 +1,11 @@
 # API Reference
 
-The API client (`lib/api.ts`) provides type-safe access to the PostgREST backend.
+Postrust provides two API options:
+
+- **REST API** - Traditional REST endpoints at `/api/*`
+- **GraphQL API** - Full GraphQL support at `/api/graphql` (see [GraphQL Documentation](./GRAPHQL.md))
+
+The API client (`lib/api.ts`) provides type-safe access to the REST backend.
 
 ## Authentication
 

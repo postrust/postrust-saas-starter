@@ -10,7 +10,7 @@ import { createClient, Client } from 'graphql-ws';
 
 // Configuration
 const GRAPHQL_HTTP_URL = process.env.NEXT_PUBLIC_GRAPHQL_URL || 'http://localhost:3001/api/graphql';
-const GRAPHQL_WS_URL = process.env.NEXT_PUBLIC_GRAPHQL_WS_URL || 'ws://localhost:3001/api/graphql';
+const GRAPHQL_WS_URL = process.env.NEXT_PUBLIC_GRAPHQL_WS_URL || 'ws://localhost:3001/api/graphql/ws';
 
 // =============================================================================
 // Types

@@ -85,6 +85,18 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="rounded-lg border bg-card p-6">
+                <h3 className="text-lg font-semibold">REST & GraphQL APIs</h3>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Choose REST or GraphQL. Full query, mutation, and subscription support.
+                </p>
+              </div>
+              <div className="rounded-lg border bg-card p-6">
+                <h3 className="text-lg font-semibold">Real-time Subscriptions</h3>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  WebSocket-based GraphQL subscriptions for live data updates.
+                </p>
+              </div>
+              <div className="rounded-lg border bg-card p-6">
                 <h3 className="text-lg font-semibold">Row Level Security</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
                   PostgreSQL RLS policies for secure data access.
